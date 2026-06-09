@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orion TradeHouse | Exclusive Academy</title>
+    
+    <!-- Load Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load React dan Babel untuk logika aplikasi -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Font dari Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0B0410; margin: 0; overflow: hidden; }
+        
+        /* Kustomisasi Scrollbar agar Elegan */
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent; 
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #4C1D95; 
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #7C3AED; 
+        }
+    </style>
+</head>
+<body>
+    <!-- Tempat aplikasi React akan dirender -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Kumpulan Ikon SVG agar tidak perlu install library pihak ketiga
+        const IconMenu = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>;
+        const IconX = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>;
+        const IconPlayCircle = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>;
+        const IconChevronDown = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
+        const IconChevronRight = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>;
+        const IconMonitorPlay = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M12 17v4"/><path d="M8 21h8"/><polygon points="10 8 16 12 10 16 10 8"/></svg>;
+        const IconExternalLink = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>;
+        const IconShieldCheck = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2-1 4-2 7-2 2.5 0 4.5 1 6.5 2a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>;
+        const IconCrown = ({ className }) => <svg className={className} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.518l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>;
+
+        // --- DATABASE MATERI LENGKAP ORION TRADEHOUSE ---
+        const courseData = [
+          {
+            className: "KELAS CRYPTO 1 MISTER X",
+            modules: [
+              {
+                moduleName: "MATERI 1: PENGENALAN BITCOIN",
+                lessons: [
+                  { title: "1. PENGENALAN BITCOIN", url: "https://drive.google.com/file/d/1KGwXPPFQ5oND2Ceh0nkVM0YXXGJW6aJk/view?usp=drive_link" },
+                  { title: "2. KONSEP DASAR TEKNOLOGI BLOCKCHAIN", url: "https://drive.google.com/file/d/14hA6S2B_hrw1T-5ah8FQ-JFLg47i2J8k/view?usp=drive_link" },
+                  { title: "3. CARA KERJA BITCOIN PROOF OFF WORK", url: "https://drive.google.com/file/d/1x-wVWv4wDsq8QIKEXu4Vj30Rct-FpsoN/view?usp=drive_link" },
+                  { title: "4. MANFAAT DAN FUNSGI BITCOIN", url: "https://drive.google.com/file/d/1zhr1H3ulQmk8-n9Av-O4C3sf5tgXY_M7/view?usp=drive_link" },
+                  { title: "5. PENTINGNYA DESENTRALISASI", url: "https://drive.google.com/file/d/1eq_Bbeff4h6qECn-KfcU-cRp4bUbZFja/view?usp=drive_link" },
+                  { title: "6. RESIKO DAN KELEMAHAN BITCOIN", url: "https://drive.google.com/file/d/1Yax-dsbFKQhsIA92K8cfAzym6Xjzv3R5/view?usp=drive_link" },
+                  { title: "7. EKOSISTEM BTCOIN", url: "https://drive.google.com/file/d/1WAIEXxdfXSfxOnCnVVcYL0ycp1K8M5ff/view?usp=drive_link" },
+                  { title: "8. BITCOIN VS ASET LAIN", url: "https://drive.google.com/file/d/1bDAxOnpofZQslIxPbetrIvWPIAsIcXQv/view?usp=drive_link" },
+                  { title: "9. PERKEMBANGAN DAN TREND BITCOIN", url: "https://drive.google.com/file/d/14xDRGkF1KeR2MeX-xa1NVHX_aqxdfV5y/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 2: INVESTING GUIDGE",
+                lessons: [
+                  { title: "1. apa itu investasi", url: "https://drive.google.com/file/d/1-zUuWGrY6DwReg3Jp1YrxMGpCYIxkG11/view?usp=drive_link" },
+                  { title: "2. kenapa bukan altcoin", url: "https://drive.google.com/file/d/1grI3-Pl4f4PtafnlL47cG1e3AtfUHGSj/view?usp=drive_link" },
+                  { title: "3. investing tools", url: "https://drive.google.com/file/d/1xXVdX4d0x6rdivKGunGYJ88WQgiSyElz/view?usp=drive_link" },
+                  { title: "4. high mid smal cap", url: "https://drive.google.com/file/d/1f0m5dQBmregWf37GZYCVAxi_DiBTs7JF/view?usp=drive_link" },
+                  { title: "5. fear gread", url: "https://drive.google.com/file/d/1mNqevMTBoJ3ZgAh20v44vZdPpjMhYZ-4/view?usp=drive_link" },
+                  { title: "6. portofolio tracker", url: "https://drive.google.com/file/d/1VZxi8_bntesiFTpnqe1zIibuuP9Yq3xy/view?usp=drive_link" },
+                  { title: "8. ai for investing", url: "https://drive.google.com/file/d/1XZvAML5pRNlgY4c3MQIaxhpjfk92hOE1/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 3: INTRODUCTION TO TRADING",
+                lessons: [
+                  { title: "1. APA ITU TRADING", url: "https://drive.google.com/file/d/1i6TXkXnW4sH_YkFtWFQYq5HfGfaTKQI-/view?usp=drive_link" },
+                  { title: "2. MARKET NARATIVE", url: "https://drive.google.com/file/d/1W_xH6Bbtr8vprenOxdmvj_0J2zzU_vjT/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 4: CRYPTO TRADING PRICIPLEES",
+                lessons: [
+                  { title: "1. ANALISIS TERBAIK ADALAH DIRI KITA", url: "https://drive.google.com/file/d/1gSEHnj-xhPGvgvU95Rgtoj1idu3hEJ2U/view?usp=drive_link" },
+                  { title: "2. CARA MAIN SETIAP MARKET BERBEDA", url: "https://drive.google.com/file/d/1q0BD0oZOV3jIvoOEOPLsKdAbYvg-fjI4/view?usp=drive_link" },
+                  { title: "3. CRYPTO CAPITAL PRESERVATION", url: "https://drive.google.com/file/d/1AkeKng_41INFtF3vDCZmV2n65dnIDqIR/view?usp=drive_link" },
+                  { title: "4. EXIT STRATEGI", url: "https://drive.google.com/file/d/1oSTYkvZQJXzvaXMfquTW84bEu70UHZpq/view?usp=drive_link" },
+                  { title: "5. HINDARI TERKENA DROW DOWN", url: "https://drive.google.com/file/d/1P-fE9nKFV0HwP5dbyPDjemRdpkVyZHIW/view?usp=drive_link" },
+                  { title: "6. IF IT S TO GO TO BE TRUE", url: "https://drive.google.com/file/d/1QdyXnqQNFVHk5ZvzM4X5OLmVDRU-03tL/view?usp=drive_link" },
+                  { title: "7. JANGAN BATASIN PROFIT", url: "https://drive.google.com/file/d/1-gKznlZIRiB1WHaLgSL7AlzVtr1fJrf2/view?usp=drive_link" },
+                  { title: "8. JANGAN PERNAH TRADING TANPA STOP LOSS", url: "https://drive.google.com/file/d/1CGsRzHQfOWTlJhl3Bb30-wO-EZvd_234/view?usp=drive_link" },
+                  { title: "9. SEARCH FOR MARKET CONFLUENCE", url: "https://drive.google.com/file/d/1uIiJp_dfkx-R_0BsptpJ2y0bW49-o6HK/view?usp=drive_link" },
+                  { title: "10. TRADE LESS WHEN WINNING", url: "https://drive.google.com/file/d/1t0WRxz1Vs4gpmxvCS_lXS1qswd0H040W/view?usp=drive_link" },
+                  { title: "11. SELAMA INI LU SALAH PAKEK JOURNAL", url: "https://drive.google.com/file/d/1azKzB60rOiFkiQBjMArS02MUi665aE0E/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 5: BASIC TEKNIKAL ANALISIS",
+                lessons: [
+                  { title: "1. MARKET STRUCTURE", url: "https://drive.google.com/file/d/1PQ1j2NKZcnPHQNuIQZLepRw0p4Z2lJkb/view?usp=drive_link" },
+                  { title: "2. TREND", url: "https://drive.google.com/file/d/1WOufxpJe-2CGP9AMPUwAFsk-OjtdadZZ/view?usp=drive_link" },
+                  { title: "3. CANDLE STICK", url: "https://drive.google.com/file/d/1NM_gCZmrtBG0CaEsjF-akkJR_hfPiL-i/view?usp=drive_link" },
+                  { title: "4. TIME FRAME", url: "https://drive.google.com/file/d/1q7Gc0opf9LtsmGTkYvFrJdKVBBO75p_C/view?usp=drive_link" },
+                  { title: "5. SUPPORT DAN RESISTEN", url: "https://drive.google.com/file/d/1DUbikg5k9wNhOMF7_Glvf5pLOLjZLypj/view?usp=drive_link" },
+                  { title: "6. TRANDLINE", url: "https://drive.google.com/file/d/1v3gw3RZGzU_oQZJ2qZ0nuXwe4sXvsTIV/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 6: CHART PATTREN EXPLAINED",
+                lessons: [
+                  { title: "1. CONTINUATION PATTREN", url: "https://drive.google.com/file/d/1pU_6wdBVXarnv0NCvXEpLBv1fPr01F22/view?usp=drive_link" },
+                  { title: "2. REVERSAL PATTREN", url: "https://drive.google.com/file/d/1BJP8wp_itkvF8k8zf2_hCdfE9fwcLKtb/view?usp=drive_link" },
+                  { title: "3. REAL CASE", url: "https://drive.google.com/file/d/1_97dMbeCe0y--NhfNdYfgtA6VWxjnQAI/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 7: CRYPTO INDEX GUIDGE",
+                lessons: [
+                  { title: "1. TIPE CRYPTO INDEX", url: "https://drive.google.com/file/d/1dzUOpzgkzjYLhTgVKLm2bxPOfzov4oN2/view?usp=drive_link" },
+                  { title: "2. CARA COMPARE ALTCOIN DAN BITCOIN", url: "https://drive.google.com/file/d/1hfz6oxb6Xe_3SJRVNLl0dprZZhM83mf9/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 8: CARA PAKAI TRADING VIEW DARI 0",
+                lessons: [
+                  { title: "1. INTRODUCTION TO TRADING VIEWS", url: "https://drive.google.com/file/d/1lN0bXQmLOuPNcMGHoldT6WmmNNU8BLZc/view?usp=drive_link" },
+                  { title: "2. HOW TO DRAW IN TRADING VIEWS", url: "https://drive.google.com/file/d/1lNPn1dR60pesCPtBEhhyHZldKOIJxz1_/view?usp=drive_link" },
+                  { title: "3. TIME FRAME IN INDICATORS", url: "https://drive.google.com/file/d/17XWwAiNzMonHOH1SwPzpAiPP4ezvFwuv/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 9: CRYPTO FUNDAMENTAL GUIDGE",
+                lessons: [
+                  { title: "1. GIRLS MATH", url: "https://drive.google.com/file/d/1JLRts9n_RJUaC3XnUdxyXPgyzpgKhdKo/view?usp=drive_link" },
+                  { title: "2. DRAW DOWN", url: "https://drive.google.com/file/d/1b-DrugYAaKxFf7EfR-nF9H8-ZyFUQZZI/view?usp=drive_link" },
+                  { title: "3. HOPE IS NOT AN INVESTMENT STRATEGY", url: "https://drive.google.com/file/d/1AIsh3pbVWN-A39mqldSV5wxpBDDgSdbI/view?usp=drive_link" },
+                  { title: "4. ISTILAH TEKNIKAL", url: "https://drive.google.com/file/d/1ApDBUOxhvEbaffrmPJjI4-0hNT-eX51D/view?usp=drive_link" },
+                  { title: "5. RISK MANAGEMENT", url: "https://drive.google.com/file/d/1u638LkOrYoYEBBBcKGcCcd2pu1v3s1nc/view?usp=drive_link" },
+                  { title: "6. SUNK COST FALACY", url: "https://drive.google.com/file/d/1XsUoz83bq8jchGbYlZ4e3cCqbayLyY34/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 10: CRYPTO JUDI ATAU INVESTASI",
+                lessons: [
+                  { title: "1. CRYPTO JUDI ATAU INVESTASI", url: "https://drive.google.com/file/d/1KTbAjwV_TuzvKfDHfsUokfwfnYNAHOX8/view?usp=drive_link" },
+                  { title: "2. APA ITU LEVEREG", url: "https://drive.google.com/file/d/1_C_E7xbtG_BwZFpDWz5wreWCOKRUqD1n/view?usp=drive_link" },
+                  { title: "3. APA ITU MARGIN TYPE", url: "https://drive.google.com/file/d/1TmZ82Q6NPMaV0w3nZxbOdasZazfCyeof/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 11: CEX VS DEX",
+                lessons: [
+                  { title: "1. BUAT AKUN VERIFIKASI", url: "https://drive.google.com/file/d/1l9RkvcR1uxTwZHFzhFTFVdi9vhiVILOM/view?usp=drive_link" },
+                  { title: "2. PERBEDAAN CEX DAN DEX", url: "https://drive.google.com/file/d/1fGxYPSWMTAVUSM28GgMi8oH22eF96F5y/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 12: MENDALAMI LEVEREG",
+                lessons: [
+                  { title: "1. APA ITU LEVEREH", url: "https://drive.google.com/file/d/1_3XNh_hIql3yh3lhocQPLCDmr2ZMPaTD/view?usp=drive_link" },
+                  { title: "2. APA ITU MARGIN TYPE", url: "https://drive.google.com/file/d/1-zz1MTLt04JAuw0U6xT8kOysurZgrG6B/view?usp=drive_link" },
+                  { title: "3. RISK PER TRADE", url: "https://drive.google.com/file/d/1wVyViKxtN_q0cvIFIyiwz92JpJO9ean3/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 13: QUANTUM COMPOUTING",
+                lessons: [
+                  { title: "1. EFEK QUANTUM COMPOUTING", url: "https://drive.google.com/file/d/1HnLqIz0LUoU3WugSgkqbfetukj2g7lNT/view?usp=drive_link" },
+                  { title: "2. APAKAH BITCOIN MATI", url: "https://drive.google.com/file/d/1IcKJcbYEIYIU23aYC2rIWcVC9cFWc090/view?usp=drive_link" },
+                  { title: "3. SOFK WORK", url: "https://drive.google.com/file/d/19pgbnHpp8gHpu4mzbw4ysON22otWH4YI/view?usp=drive_link" },
+                  { title: "4. HARD FORK", url: "https://drive.google.com/file/d/1I6fNkzqls2VvlZJTr2uRC_za7NJ2reyl/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 14: PSIKOLOGI CRYPTO",
+                lessons: [
+                  { title: "1. PERFECTIONIST VS FLEXIBLE", url: "https://drive.google.com/file/d/1IuNjMc5dCB1H-2Fxkq9-Yw2a9kXcB9Px/view?usp=drive_link" },
+                  { title: "2. BREAK EVENT SYNDROME", url: "https://drive.google.com/file/d/1NVjwVYznqjmwnItDFY-J-e19tIUC-Hd0/view?usp=drive_link" },
+                  { title: "3. PAPER HAND VS DIAMOND HAND", url: "https://drive.google.com/file/d/1IWAlLLyrYzy2rW9pJkLb22RWjj-dd_G5/view?usp=drive_link" },
+                  { title: "4. PORTOFOLIO SUPER MARKET", url: "https://drive.google.com/file/d/1D1rMA8rJnxLu54Y3SFZKJ91b5UV-npYE/view?usp=drive_link" },
+                  { title: "5. BIAS ANGKA", url: "https://drive.google.com/file/d/1yCKdREbgKhrwnzy7y2zAahZ-w65ji94l/view?usp=drive_link" },
+                  { title: "6. SECANGKIR KOPI", url: "https://drive.google.com/file/d/1J9L4Fl3ds0l0HSvasRBOCqCDIl413EEy/view?usp=drive_link" },
+                  { title: "7. NEVER MARY YOUR BAGS", url: "https://drive.google.com/file/d/1QgaMD23rvO3_x1gXkEddyiblFafD5YSd/view?usp=drive_link" },
+                  { title: "8. LOTTERY TICKET WINNER", url: "https://drive.google.com/file/d/1diW5I8EyMFsihJoVkU0NoEGeBoNEnOtT/view?usp=drive_link" },
+                  { title: "9. DUNNING KRUGER EFFECT", url: "https://drive.google.com/file/d/1NUW5oQ4hOKTWS1bxMOQtjBaMaSGJ1-z1/view?usp=drive_link" },
+                  { title: "10. SATU SUAP LAGI", url: "https://drive.google.com/file/d/180WThDVT5XkQ8NYOo31dGoT6J-mhEbxO/view?usp=drive_link" },
+                  { title: "11. FOMO VS JOMO", url: "https://drive.google.com/file/d/1kaf7mMx6spLMA3lcidjbphZw_bw85Wcp/view?usp=drive_link" },
+                  { title: "12. SUDAH SAYA UNGKAPKAN SYNDROME", url: "https://drive.google.com/file/d/10BVaZYe8L3onvBEaJ0_7Hrp7SRhrLWYS/view?usp=drive_link" },
+                  { title: "13. 110", url: "https://drive.google.com/file/d/1I3h5Z2StCURJOn6g8kVXD7aGByw5NfkC/view?usp=drive_link" },
+                  { title: "14. LOOS AVERSIONS BIAS", url: "https://drive.google.com/file/d/108tJJ-r2ONCOgLJ6IXJJm3y85ZvIR4Nf/view?usp=drive_link" },
+                  { title: "15. GENIUS IDIOT", url: "https://drive.google.com/file/d/1GyY5erB0g3wJCy-W-FF54XDX35ojDY8B/view?usp=drive_link" },
+                  { title: "16. I THINK IM GRC", url: "https://drive.google.com/file/d/1dSpknHR21jAb1ipTNByIf64wy7abEbP3/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 15: SCREEINING CRYPTO",
+                lessons: [
+                  { title: "1. APA ITU SCREEINING", url: "https://drive.google.com/file/d/1SfO7FPOUNzG2IvAlWDuRwporCgGqufKP/view?usp=drive_link" },
+                  { title: "2. VOLUME", url: "https://drive.google.com/file/d/1MWSkUutO697Ok0CFJmtTXylKoAeNC4kZ/view?usp=drive_link" },
+                  { title: "3. TICKS", url: "https://drive.google.com/file/d/1mf3mPm_QUNQnsvLmVrnAoh_Ihd2y84cW/view?usp=drive_link" },
+                  { title: "4. OPEN INTEREST", url: "https://drive.google.com/file/d/14D_yR-joW3tly9JKrE5Gk0o1kv6VYZBB/view?usp=drive_link" },
+                  { title: "5. VOLATILITAS", url: "https://drive.google.com/file/d/1BFhJ4UYPoRfV9szJyECfuDgToA8YI-tG/view?usp=drive_link" },
+                  { title: "6. PLATFROOM SCREEINING", url: "https://drive.google.com/file/d/17HlPL9JUo8_zB-JnMTDm_cSLcYzqWnfu/view?usp=drive_link" },
+                  { title: "7. ORION TERMINAL", url: "https://drive.google.com/file/d/1379y6UzMLMSoLPAppIMtX16GsCZahRrq/view?usp=drive_link" },
+                  { title: "8. COIN GLAS", url: "https://drive.google.com/file/d/1LNzf5oLW41jjmsoQLUWGBuyrJa16rb1b/view?usp=drive_link" },
+                  { title: "9. COIN MARKETCAP", url: "https://drive.google.com/file/d/1Va1iay6paGAoLdv6bNHmD0ZM9LaMMOqZ/view?usp=drive_link" },
+                  { title: "10. VOLUME EXCHANGE", url: "https://drive.google.com/file/d/1QVLz8fwmCpYPD09AITyPL4S7shDcXUm5/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 16: MOONPHASE",
+                lessons: [
+                  { title: "1. MOONPHASE", url: "https://drive.google.com/file/d/1_-MuLdhvrXoEmDV9wZvfncshJlRlXnZq/view?usp=drive_link" },
+                  { title: "2. FULL MOON", url: "https://drive.google.com/file/d/1OC-si1mKcp73cerz8pRqgzs3WTorPTEt/view?usp=drive_link" },
+                  { title: "3. NEW MOON", url: "https://drive.google.com/file/d/1DQbEy21VOViky892ZkePFVXhvV-mDM4E/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 17: BIAS DALAM DUNIA INVESTASI",
+                lessons: [
+                  { title: "1. GAMBLERS FALLACY", url: "https://drive.google.com/file/d/1njTC2Pp3no1y2HKTLLIqI8lu9Oa7tosk/view?usp=drive_link" },
+                  { title: "2. CONFIRMATION BIAS", url: "https://drive.google.com/file/d/1uimKDxQHR2giQaMN_9DCwWavCnV_dm47/view?usp=drive_link" },
+                  { title: "3. AVAILABILTY HEURISTIC", url: "https://drive.google.com/file/d/1ioqfphoOpI4OA4H8zM8heENFDZOg1mpU/view?usp=drive_link" },
+                  { title: "4. HINDSIGHT BIAS", url: "https://drive.google.com/file/d/1ZDVZsNuW6b2uqmxlcPYD7EImTjpgawXa/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 18: BEAR MARKET STRATEGI",
+                lessons: [
+                  { title: "1. BEAR MARKET STRATEGI", url: "https://drive.google.com/file/d/1nzy6zdSu8ehnCkm3BTFTQPqJfKh0I97Z/view?usp=drive_link" },
+                  { title: "2. CRYPTO EXIT STRATEGI", url: "https://drive.google.com/file/d/1CbVhFMjqE7jejSfUi0YR1AxYhTn8Pa4J/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 19: CRYPTO TEKNIKAL INDICATORS",
+                lessons: [
+                  { title: "1. CRYPTO TEKNIKAL INDICATOR", url: "https://drive.google.com/file/d/1GHwjyxcYPfYa58A569n_5uQQ78CGu3py/view?usp=drive_link" },
+                  { title: "2. JENIS TEKNIKAL INDICATOR", url: "https://drive.google.com/file/d/1r6DqA8l8UmZzBIMwpi3ng8Yuam6Y_Is_/view?usp=drive_link" },
+                  { title: "3. BOLINGERS BAND", url: "https://drive.google.com/file/d/19Ahmdne0uwEsJzrBofL1GevFmUeNGxY_/view?usp=drive_link" },
+                  { title: "4. EMA (EXPONENSIAL MOVING AVEREG)", url: "https://drive.google.com/file/d/1ikLeXXSO8lJR_GFvZ_yAx_aI93mdPA5K/view?usp=drive_link" },
+                  { title: "5. VWAP", url: "https://drive.google.com/file/d/1wXg8f1Ij4_BFju3-NdK03-l9U30oCn87/view?usp=drive_link" },
+                  { title: "6. SUPER TRAND", url: "https://drive.google.com/file/d/1jdvcNzUcO14gDHjipB86oxtAe76UNnhE/view?usp=drive_link" },
+                  { title: "7. STOCASTIC", url: "https://drive.google.com/file/d/1AfxphJ17gCFz_0DB9txnKpSoQuX9DsER/view?usp=drive_link" },
+                  { title: "8. DIVERGENCE", url: "https://drive.google.com/file/d/1pBtZqfV7X_EOh0NLkX8N4MpA7jFiqbfL/view?usp=drive_link" },
+                  { title: "9. INDICATORS RSI", url: "https://drive.google.com/file/d/1IxWrAGQwbQjuk6XWCJftO0aBTCLcYbdv/view?usp=drive_link" },
+                  { title: "10. INDICATOR PARABOLIC SAR", url: "https://drive.google.com/file/d/1yxcERgsFzMZzWh4OOUAqUDLJdiQVHrVq/view?usp=drive_link" },
+                  { title: "11. INDIKATOR FIXED RANGE VOLUME PROFILE", url: "https://drive.google.com/file/d/1yqWTDMG6Kf4CtORukqICeCr-PNnRBnEg/view?usp=drive_link" },
+                  { title: "12. INDIKATOR VOLUME BARS", url: "https://drive.google.com/file/d/1_Pm2D6EpaeuNadBIx5Sc3NUv5BTmgJQw/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 20: MENDALAMI FIBONACI",
+                lessons: [
+                  { title: "1. APA ITU FIBONACI", url: "https://drive.google.com/file/d/1w5hPX8HjuPJgzjFp4vjd5nnvwbvVaMwn/view?usp=drive_link" },
+                  { title: "2. FUNGSI FIBONACI", url: "https://drive.google.com/file/d/1notNzTg59L3VBrdDKrnXZi0s6zgbUN28/view?usp=drive_link" },
+                  { title: "3. GOLDEN RATIO FIBONACI", url: "https://drive.google.com/file/d/1OVD7R8LI714jcVf20xHawGnMftOOxqmT/view?usp=drive_link" },
+                  { title: "4. FIBONACI RETRACMENT", url: "https://drive.google.com/file/d/1-R6noPLjIDvR0IaLnYZtwobNz4uc2H0-/view?usp=drive_link" },
+                  { title: "5. TAKE PROFIT TARGET", url: "https://drive.google.com/file/d/1JtiItsME8mV4fdVZKH8Fl3SNXTK5TTg6/view?usp=drive_link" },
+                  { title: "6. TRAND BASED FIBONACI EXTENSION", url: "https://drive.google.com/file/d/18By9BlTfbb59t7hqGEwHOI5ag_uQeWeX/view?usp=drive_link" },
+                  { title: "7. FIBONACI PITCHFAN", url: "https://drive.google.com/file/d/1jm_lxcXNALu0ZLg6ZOex3fjT0kLDqQwb/view?usp=drive_link" },
+                  { title: "8. FIBONACI TIME ZONE", url: "https://drive.google.com/file/d/1GqJa34-HfOPAg8fNRw1DdIow-J2XJ0qM/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 21: BTC CME GAB",
+                lessons: [
+                  { title: "1. BTC CME GAB", url: "https://drive.google.com/file/d/1LS3TP-fT-9kQXgwyE0nzGYBASd84L9Wl/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 22: AUCTION MARKET TEORY",
+                lessons: [
+                  { title: "1. BALACE IMBALANCE MARKET", url: "https://drive.google.com/file/d/1jRmSS0jhyZpKwg_kfQf-mTooo7tbuocp/view?usp=drive_link" },
+                  { title: "2. HOW MARKETS FIND FAIR VALEU", url: "https://drive.google.com/file/d/1I117H9c8c4_G70ckSMvHeQVUMFTWoqKA/view?usp=drive_link" },
+                  { title: "3. VOLUME PROFILE", url: "https://drive.google.com/file/d/1s4K-97k4oyZMG4L2UfJp6-8-bJ-py8kn/view?usp=drive_link" },
+                  { title: "4. VWAP EXPLAINED", url: "https://drive.google.com/file/d/1LS-9bxq-CqFZ3XJOA_9ZjhtJgLaTVUEk/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 23: WALLET",
+                lessons: [
+                  { title: "1. DEFINISI WALLET", url: "https://drive.google.com/file/d/16RwOJ3eZiS-1XhU1k72BxZFixt28P4G4/view?usp=drive_link" },
+                  { title: "2. HOT WALLET", url: "https://drive.google.com/file/d/1sD40__WH1_7O7ssnSx3aKu8Ref5WMOca/view?usp=drive_link" },
+                  { title: "3. COLD WALLET", url: "https://drive.google.com/file/d/1zSiYmDBTUG7GQwX6SMGe8rEG8QcQlk3q/view?usp=drive_link" },
+                  { title: "4. NETWORK", url: "https://drive.google.com/file/d/1tLbxXh-oPLgNZTteYjQet5RUC7QmcfTT/view?usp=drive_link" },
+                  { title: "5. ERC-20", url: "https://drive.google.com/file/d/1NUB8YReVCDyMJ_9NzQICY3zlAHNR527w/view?usp=drive_link" },
+                  { title: "6. TRC20", url: "https://drive.google.com/file/d/1GZF-g0F_aNuJitOZyjPPiKofQ3bb7GvX/view?usp=drive_link" },
+                  { title: "7. BSC", url: "https://drive.google.com/file/d/1lbvG5WOo8Pk886RfKfStrIESg4J9jUM4/view?usp=drive_link" },
+                  { title: "8. SOL", url: "https://drive.google.com/file/d/1azDDXkIkm02tmRVcAF-nuVNirHPHCebP/view?usp=drive_link" },
+                  { title: "9. CARA BIKIN DAN DEPOSIT HOT WALLET", url: "https://drive.google.com/file/d/1UmwIvDU_-Zc635EhzHDPAuTiNWG1IkqK/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 24: DECENTRALIZED FINANCE",
+                lessons: [
+                  { title: "1. DEFINISI DEFI", url: "https://drive.google.com/file/d/1MUe8NpOjMDwH4EbkccKbPnuQIodaCu1U/view?usp=drive_link" },
+                  { title: "2. SWAP", url: "https://drive.google.com/file/d/1OBaFL9EG_qIa3b6G86l_fwoy7B98dSK4/view?usp=drive_link" },
+                  { title: "3. LENDIG BORROWING", url: "https://drive.google.com/file/d/11P2ZPSKJDxFwQFScdYFZZcY4yYuB04Xn/view?usp=drive_link" },
+                  { title: "4. DERIVATIVE MARKET", url: "https://drive.google.com/file/d/1deJUwK-QlILYWSwCC9eD7fP7I_k9UB-Q/view?usp=drive_link" },
+                  { title: "5. STAKING", url: "https://drive.google.com/file/d/1Np6v_XWPhbBOUsbp1dRKMT44Ba67l2Mn/view?usp=drive_link" },
+                  { title: "6. LIQUIDY POOL", url: "https://drive.google.com/file/d/12idpSs44l1c1HncNLWJ-t-r8keBKsLIU/view?usp=drive_link" },
+                  { title: "7. BRIDGING", url: "https://drive.google.com/file/d/1085rBT4RLMOz6mnjev3OrYe0qANFeVPH/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 25: DEX SCREENER",
+                lessons: [
+                  { title: "1. APA ITU CONTRACT ADDRES", url: "https://drive.google.com/file/d/1q0EwLgLekdCbblfOvJ0HyzZFfrjACqdm/view?usp=drive_link" },
+                  { title: "2. CARA PAKAI DEXSCRENER", url: "https://drive.google.com/file/d/1WSL6_0VckRVMDXGzpzL17_SP9E9f397r/view?usp=drive_link" },
+                  { title: "3. CARA PAKAI PHANTOM WALLET", url: "https://drive.google.com/file/d/1Pa1ajFrXBkw5DLbDtFHspysb_4d94QqO/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 26: ONCHAIN MATRICS",
+                lessons: [
+                  { title: "1. ANALISIS METRIX ONCHAIN", url: "https://drive.google.com/file/d/1u_ByGLvJnea552MMFURLUw_7SCDvsfAc/view?usp=drive_link" },
+                  { title: "2. ACTIVE ADDRES", url: "https://drive.google.com/file/d/13v6f-3qsoY2mzBP4tiT1gsTXeyAxRKEI/view?usp=drive_link" },
+                  { title: "3. TOTAL VALEU LOCKED", url: "https://drive.google.com/file/d/1ekn5ff2DgRbtVPVg6KS77aAEWvaFeZMP/view?usp=drive_link" },
+                  { title: "4. MARKET VALEU TO REALIZED VALEU", url: "https://drive.google.com/file/d/1gAhZ1ibSPh6TvMH1ML0UrRy78kokENlY/view?usp=drive_link" },
+                  { title: "5. TRANSACTION VOLUME", url: "https://drive.google.com/file/d/1Po7Xaf4n85VNS1ztQK91vcTEoAvWbQf9/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 27: UNDERSTANDING ONCHAIN INDICATORS",
+                lessons: [
+                  { title: "1. ONCHAIN INDICATOR", url: "https://drive.google.com/file/d/1TF8VeHXh0TJ8PEStwdJMKCxTJRbXD6PH/view?usp=drive_link" },
+                  { title: "2. FUNDING RATE", url: "https://drive.google.com/file/d/1_9wLAjWUUqN4QqinMDPwObwDJFP5ptJa/view?usp=drive_link" },
+                  { title: "3. SQUEEZE", url: "https://drive.google.com/file/d/1PnezLd1GCNmmVg5J-fvMcEnazby2N3Nq/view?usp=drive_link" },
+                  { title: "4. OPEN INTEREST", url: "https://drive.google.com/file/d/1BY5Uou36ac-oD32W-JeLaUs3PTXmnIdR/view?usp=drive_link" },
+                  { title: "5. LIQUIDATION HEATMAP", url: "https://drive.google.com/file/d/16gKjvfaHV_DwS7qQaVCO-jUTBMQ3kSFA/view?usp=drive_link" },
+                  { title: "6. PRODUCTION COST", url: "https://drive.google.com/file/d/1PS0TyeMFhZVSiyaMSwgK2wP82W2xBtIl/view?usp=drive_link" },
+                  { title: "7. ALTCOIN SEASON INDEX", url: "https://drive.google.com/file/d/1A7IWtIhGaONbyPluDS7zet7x4P6Qf-QC/view?usp=drive_link" },
+                  { title: "8. EXCHANGE WHALE RATIO", url: "https://drive.google.com/file/d/1HuZ-L__XA4mQ4S4HW7T_Ry1ou-OOQjOd/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MATERI 28: SMART MONY CONCEPT",
+                lessons: [
+                  { title: "1. SMART MONY CONCEPT", url: "https://drive.google.com/file/d/1VBixrBxuVcSmNIsVl5TXDl8fGwABCLh5/view?usp=drive_link" },
+                  { title: "2. ORDER BLOCK", url: "https://drive.google.com/file/d/1EDjEC2Lg-hxUyJQIIOdHScvqju4ZY0Qo/view?usp=drive_link" },
+                  { title: "3. BREAKER BLOCK", url: "https://drive.google.com/file/d/1LS6L9jtl0r7el6vAalgDIU_xMmQozxrQ/view?usp=drive_link" },
+                  { title: "4. FAIR VALEU GAB", url: "https://drive.google.com/file/d/1NjpzF93X7dQq3xxS5I25CmD68ngGAVjl/view?usp=drive_link" },
+                  { title: "5. INVERSE FAIR VALEU GAB", url: "https://drive.google.com/file/d/1-G22ov7AluPZL4HAndsDYEGu6HycoYHf/view?usp=drive_link" },
+                  { title: "6. LIQUIDTY", url: "https://drive.google.com/file/d/1jwyqk5JkNgcJylsJAE3ivuYDGU8ZT06-/view?usp=drive_link" },
+                  { title: "7. FAKE BREAKOUT", url: "https://drive.google.com/file/d/13jVswuNEqW4DtRF3Gq0rDuUDJBRxKV6A/view?usp=drive_link" },
+                  { title: "8. POWER OF 3", url: "https://drive.google.com/file/d/1I1ZAr0q6nL2GC3O94LyWM7qdfv-HmWht/view?usp=drive_link" },
+                  { title: "9. SMT DIVERGENCE", url: "https://drive.google.com/file/d/1PycRtmUY1RJN8d1SBeqZo39_RY8Bi4fl/view?usp=drive_link" },
+                  { title: "10. DEVIATION", url: "https://drive.google.com/file/d/1i_I0I3eaTibKKY9e3FKYHaqlT8eHhpOo/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "WEBINAR MASTERCLASS",
+                lessons: [
+                  { title: "BATCH 1", url: "https://drive.google.com/file/d/11TfT7vvxAnhbhrJxGmv1DOb5exo5ldXw/view?usp=drive_link" },
+                  { title: "BATCH 2", url: "https://drive.google.com/file/d/1KiN_E-_SfzUJmICxhysoutVv9bKtY53g/view?usp=drive_link" },
+                  { title: "BATCH 3", url: "https://drive.google.com/file/d/15mCMOAC3xBEJ1Ty8EJ5ds4ChWrDwjzow/view?usp=drive_link" },
+                  { title: "BATCH 4", url: "https://drive.google.com/file/d/1criDA5Aukwt57am00xltyJD7WI6x8G0v/view?usp=drive_link" },
+                  { title: "BATCH 5", url: "https://drive.google.com/file/d/1ElotuF9XTf6cxp_7AkK08bisvytJRdMm/view?usp=drive_link" },
+                  { title: "BATCH 6", url: "https://drive.google.com/file/d/1sX1KT9iIk_Yo6MMuJSU2anKvoasoo0sv/view?usp=drive_link" },
+                  { title: "BATCH 7", url: "https://drive.google.com/file/d/1VA19PaZgJNyg4-dg6L3FJcsdBKz7Wewc/view?usp=drive_link" },
+                  { title: "BATCH 8", url: "https://drive.google.com/file/d/15FsUtZZZt96a5T_pViOHe1IsoC-DiESl/view?usp=drive_link" },
+                  { title: "BATCH 9", url: "https://drive.google.com/file/d/1sL5JRNPBF2v0TTfe4B5Ijh3GTj43VxP1/view?usp=drive_link" },
+                  { title: "BATCH 10", url: "https://drive.google.com/file/d/1DQIAEHHbdmuOZ5MR7F2Ahcor7dGY-To6/view?usp=drive_link" }
+                ]
+              }
+            ]
+          },
+          {
+            className: "KELAS CRYPTO 2 MISTER K",
+            modules: [
+              {
+                moduleName: "PENGENALAN CRYPTO",
+                lessons: [
+                  { title: "1. memahami cara kerja uang", url: "https://drive.google.com/file/d/1Jd3JJPwQPXXXYSIbCLXorQhb4D7BZuNK/view?usp=drive_link" },
+                  { title: "2. the history bitcoin", url: "https://drive.google.com/file/d/1IIo6jHIy-bPnrJwbZQ-kRpU4PFFmEkVv/view?usp=drive_link" },
+                  { title: "3. investment options", url: "https://drive.google.com/file/d/1r9M182Tz8OAyvq2FbqtXVtZEs2q1TSbD/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 1: MONY MANAGEMENT & PSIKOLOGI",
+                lessons: [
+                  { title: "1. mony managemnt in crypto", url: "https://drive.google.com/file/d/1NmoLSuMHjXKJLQyz-rWfi_N59UCtZ2-v/view?usp=drive_link" },
+                  { title: "2. psikologi faktor yang penting", url: "https://drive.google.com/file/d/1w1PhoCDGeW7oi5nhzYxfWWiFfrmCQXBj/view?usp=drive_link" },
+                  { title: "3. psikologi ketika trading investing", url: "https://drive.google.com/file/d/1usHmyRtWOgT1lPWhQcSKB8VXcLUwr6jx/view?usp=drive_link" },
+                  { title: "4. mekanisme dalam otak yang menyebabkan bias", url: "https://drive.google.com/file/d/1uppHXGduy8_I_sNMzYdmCp6KKrNvkDit/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 2: CRYPTO INVESTING",
+                lessons: [
+                  { title: "1. big crypto tesis", url: "https://drive.google.com/file/d/1rNVAqOm3JY-TZXYYhZ-QvH2h_UWVEPf6/view?usp=drive_link" },
+                  { title: "2. bitcoin a ponzi scheme", url: "https://drive.google.com/file/d/16RaCO6oEwE25ScFG6eLGW-SFQQdG3-Gb/view?usp=drive_link" },
+                  { title: "3. crypto basic", url: "https://drive.google.com/file/d/1fWyMFpLd8SiTzd8BOynqB3JbLv_Z83PV/view?usp=drive_link" },
+                  { title: "4. mindset crypto gember mentality", url: "https://drive.google.com/file/d/1N_ekEioTRZ30XHtPAHn-sSa0-IG3j3k_/view?usp=drive_link" },
+                  { title: "5. market sycle", url: "https://drive.google.com/file/d/1FF7ZH0-C_Ujt30noZCB6cqLBaI8llCKw/view?usp=drive_link" },
+                  { title: "6. crypto of crypto currency", url: "https://drive.google.com/file/d/1Q03SnY6Hs84Ud5mKfD9SKHA4lyav6bws/view?usp=drive_link" },
+                  { title: "7. atension ekonomi off crypto", url: "https://drive.google.com/file/d/11HldtoCBEXo5EKRH3N8Xr6pECzarANcz/view?usp=drive_link" },
+                  { title: "8. how to resech crypto", url: "https://drive.google.com/file/d/1AfIv2okfTDbOz64TdJkvR9_DCoXfWwN1/view?usp=drive_link" },
+                  { title: "9. risk portofolio management", url: "https://drive.google.com/file/d/1pRxbwgYOpkZ1LMW9swNKtGtgDHhSa2in/view?usp=drive_link" },
+                  { title: "10. NFT fundamental", url: "https://drive.google.com/file/d/11GZqmFhtsABDzJAhWeBgRsudEWHhm6FI/view?usp=drive_link" },
+                  { title: "11. Trade probalistick thinking", url: "https://drive.google.com/file/d/1ML18I2C7uYzOT8FoB_iFR1y8WGsPeHet/view?usp=drive_link" },
+                  { title: "12. bitcoin altcoin corelasion", url: "https://drive.google.com/file/d/1yYtRvWV4HoY9lCJCI3eVe1tjygNzOrwb/view?usp=drive_link" },
+                  { title: "13. crypto tools", url: "https://drive.google.com/file/d/1mYF6vsOmFGxV680gG4KK60m634TX21xJ/view?usp=drive_link" },
+                  { title: "14. smart mony in crypto", url: "https://drive.google.com/file/d/1LFXB0uiJHIhwH471PcW-hlzqvr6zewES/view?usp=drive_link" },
+                  { title: "15. portofolio strategi", url: "https://drive.google.com/file/d/1fPCguxLXozZ1Ak2gQzAFzvRjAOcXMZz7/view?usp=drive_link" },
+                  { title: "16. crypto staking", url: "https://drive.google.com/file/d/1Mmse_Mtnpj7SEZt1vPUxz6x5E39o45-w/view?usp=drive_link" },
+                  { title: "17. tutorial exchange", url: "https://drive.google.com/file/d/1T_ZhWte_HDDIakyyU5A_THl279WhcTO1/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.1: TEKNIKAL RESECH",
+                lessons: [
+                  { title: "1. trand analisis", url: "https://drive.google.com/file/d/1NVBYfX8-x0rx7muUZAxwJGQn7Q-HTHky/view?usp=drive_link" },
+                  { title: "2. cara melakukan area analisis", url: "https://drive.google.com/file/d/1GD8QxbGmuDExOOBYUACfSOf1PA9sOdrD/view?usp=drive_link" },
+                  { title: "3. pattren analisis", url: "https://drive.google.com/file/d/1kKPAh-SXnDqdf_ZUSoNoRs7F6hqZ-e-B/view?usp=drive_link" },
+                  { title: "4. triger analisis", url: "https://drive.google.com/file/d/1HCLO-jMk2aZTcBYYrrH3uw3-yWW_YxdL/view?usp=drive_link" },
+                  { title: "5. entry exit analisis", url: "https://drive.google.com/file/d/1odZ83To5HItgT5vdn76MDCMZkFJPH90Q/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.2: NARATIVE ANALISIS RESECH",
+                lessons: [
+                  { title: "1. intro to narative resech", url: "https://drive.google.com/file/d/1WAWE92b3Y38Hc78dxl4kRXU4Z-omsT0Y/view?usp=drive_link" },
+                  { title: "2. how to be early narative", url: "https://drive.google.com/file/d/1g1dmWerRa3MHRIbqfyZPNOICI42sAp7k/view?usp=drive_link" },
+                  { title: "3. portofolio allocasion", url: "https://drive.google.com/file/d/1oG9FUT3HXbGdIaz8w3JlJkg5GL-1NUBc/view?usp=drive_link" },
+                  { title: "4. possible narative", url: "https://drive.google.com/file/d/1SJHBLmKYnsDJnuatqm_SLIrXnk5eto6a/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.3: FUNDAMENTAL ANALISIS",
+                lessons: [
+                  { title: "1. introduction fundamental analisis", url: "https://drive.google.com/file/d/1P_zpTmSp4cNeKbmIpoy4Ckf6ige3cSMg/view?usp=drive_link" },
+                  { title: "2. faktor yang berperan dalam fundamental", url: "https://drive.google.com/file/d/1wpV4eXQATGwu5vXarUjbqTYMNFdjMSCF/view?usp=drive_link" },
+                  { title: "3. mendalami tokenomic project", url: "https://drive.google.com/file/d/1hfNLWVbfMBPfYh0-FRTDN9nMRBuWnfuH/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.4: ALTCOIN SCALPING",
+                lessons: [
+                  { title: "1. pemahaman dasar mengenai altcoin crypto", url: "https://drive.google.com/file/d/15aMStk_WE8LzJNs75yEIx1Mfnn55-7fS/view?usp=drive_link" },
+                  { title: "2. pemahaman dasar mengenai teknik scalping", url: "https://drive.google.com/file/d/1p2pclNpjfu7bO7Mr7C81UX-D2N_mYo3t/view?usp=drive_link" },
+                  { title: "3. persiapan mental sebelum scalping", url: "https://drive.google.com/file/d/1Cox-qiZ9yU7NWUpFDsvr8QtjJ6kwEsjG/view?usp=drive_link" },
+                  { title: "4. persiapan teknikal sebelum scalping", url: "https://drive.google.com/file/d/1HfrHovXUQsBs4_zIcr7Ywp5lzI_fe5IF/view?usp=drive_link" },
+                  { title: "5. cara melakukan scrining untuk altcoin", url: "https://drive.google.com/file/d/1tfe1hoOtyCcrjEdUsdPRjdnSzB4B0UCr/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.5: ONCHAIN TRADING",
+                lessons: [
+                  { title: "1. pengenalan onchain trading", url: "https://drive.google.com/file/d/1tjj8lN5_F_8oeh22X6ZmyBxRCTnoysgd/view?usp=drive_link" },
+                  { title: "2. menggali decentralized exchange", url: "https://drive.google.com/file/d/1L5V48BH2Vj5dXFHn_3wHkKt4gBqWW_Rb/view?usp=drive_link" },
+                  { title: "3. cara menggunakan wallet dan exchange", url: "https://drive.google.com/file/d/11-0e52_9q_cCwLrxUOeqgu6aBfpeRX35/view?usp=drive_link" },
+                  { title: "4. tools untuk onchain trading", url: "https://drive.google.com/file/d/15Iu2CnTs-Iy2FoafnWUGOY1MN-lGGRfX/view?usp=drive_link" },
+                  { title: "5. kesalahan yang harus di hindari onchain", url: "https://drive.google.com/file/d/1UNcyIStz5Dhp6ShiqnPCo4Oha4w6M-j3/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 3.6: DOW THEORY",
+                lessons: [
+                  { title: "1. pengenalan dow theory crypto", url: "https://drive.google.com/file/d/1fgWMrz4mEiq6bkk5K67Mn_SGZ4yp6c8a/view?usp=drive_link" },
+                  { title: "2. memahami konsep trand dalam theory", url: "https://drive.google.com/file/d/1IGvdocXMtqedQ-1tjDUUpGwKGqSQGFLR/view?usp=drive_link" },
+                  { title: "3. memahami konsep trand lanjutan dow theory", url: "https://drive.google.com/file/d/1m-kq02122bNzl0BD3BH6hhih70WsYPXg/view?usp=drive_link" },
+                  { title: "4. penguasaan moving avareg dan validasi dow", url: "https://drive.google.com/file/d/1rhmj7nnuY7IlMwGNCtt4sFvonZVnxSFe/view?usp=drive_link" },
+                  { title: "5. fase pada dow theory", url: "https://drive.google.com/file/d/1DdHq5d2uY7JlQB_W6Rdb3njh7Aq1ZjsH/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 4: KAMUS PATTREN CRYPTO",
+                lessons: [
+                  { title: "1. apa itu pattren", url: "https://drive.google.com/file/d/1iGa_uILQEbO7cdyJhlR_cPRaxTvm_Std/view?usp=drive_link" },
+                  { title: "2. abcd pattren", url: "https://drive.google.com/file/d/1IaxzlXdgQEJSE7XuNH_TbBIWvI4dmXKV/view?usp=drive_link" },
+                  { title: "3. bat pattren", url: "https://drive.google.com/file/d/1IaxzlXdgQEJSE7XuNH_TbBIWvI4dmXKV/view?usp=drive_link" },
+                  { title: "4. gartley pattren", url: "https://drive.google.com/file/d/1W7iLns5kslJea-ClMn96mw6vgvtd4iUY/view?usp=drive_link" },
+                  { title: "5. crab pattren", url: "https://drive.google.com/file/d/1t1LWVl6zQuW6u1Q05BvTO-gd3B9MdkVR/view?usp=drive_link" },
+                  { title: "6. diamond pattren", url: "https://drive.google.com/file/d/1l_2--Vtco2tAkSQo0a5criqpzZS32i4v/view?usp=drive_link" },
+                  { title: "7. broadening pattren", url: "https://drive.google.com/file/d/1hhotvRZKdXC0qB9KrWbmQwNE7y4Yr6Pd/view?usp=drive_link" },
+                  { title: "8. andrew pitchfork pattren", url: "https://drive.google.com/file/d/1Ws4gr4XBJsKia7ClBxmqV3zs1vmxDpXL/view?usp=drive_link" },
+                  { title: "9. linear regresion chanel", url: "https://drive.google.com/file/d/1naSBOewlQOHAK6nir9zbw0nvDYu0YPiL/view?usp=drive_link" },
+                  { title: "10. rectangle pattren", url: "https://drive.google.com/file/d/10VnMYBp_UINdIRmhcQi-qqXkW5g0ZCdi/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 5: CRYPTO SMART MONY",
+                lessons: [
+                  { title: "1. apa itu smart mony", url: "https://drive.google.com/file/d/1sbTWK1l5fQEOqcThZLdu1KBGOqwDSI-W/view?usp=drive_link" },
+                  { title: "2. apa fokus smart mony", url: "https://drive.google.com/file/d/1dtfNWXSMFm2svcPcjQzJyNEwUzd-5K8x/view?usp=drive_link" },
+                  { title: "3. konsep liquidity 1", url: "https://drive.google.com/file/d/1h8gk1bZ0KjQdPtxpGqPU2rhLNw86tzP2/view?usp=drive_link" },
+                  { title: "4. konsep liquidty 2", url: "https://drive.google.com/file/d/1gD-l7IY5tTg-gTP_vsnvTmycEG8GH8dQ/view?usp=drive_link" },
+                  { title: "5. konsep liquidity 3", url: "https://drive.google.com/file/d/13ETbtdkdHl0uXmyFgIiEoqNd3faYJVDh/view?usp=drive_link" },
+                  { title: "6. market struktur", url: "https://drive.google.com/file/d/1794gBFMqMKo5DuFuTcOBZyedEfcXUqp0/view?usp=drive_link" },
+                  { title: "7. change off character", url: "https://drive.google.com/file/d/1VDVwQwc89-2cQ8NU5BOMmeZ4g2ZUgrPj/view?usp=drive_link" },
+                  { title: "8. order block", url: "https://drive.google.com/file/d/1hKWKYNKK1n0SizndEy-cjVerjYGn-y6J/view?usp=drive_link" },
+                  { title: "9. momentum", url: "https://drive.google.com/file/d/1yjTTNNsVKFg34jLLlHsy_MSR-4EyAKCd/view?usp=drive_link" },
+                  { title: "10. penerapan smart mony", url: "https://drive.google.com/file/d/1vhgAUfPxcyLXxmnm66O2xWMMntQA0D8E/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 6: TEKNIKAL INDICATORS",
+                lessons: [
+                  { title: "1. teknikal indicators", url: "https://drive.google.com/file/d/1hqfXaRXPCfWBXlSUIfzcfG1gVWmdn5te/view?usp=drive_link" },
+                  { title: "2. pivot point", url: "https://drive.google.com/file/d/1HrYHjzA7UBKJ_3gnvt8YTkDUzGcPCW5U/view?usp=drive_link" },
+                  { title: "3. keltner chanel", url: "https://drive.google.com/file/d/1dTifYlD82e6WA6wCQ60GbJuQwffXiznt/view?usp=drive_link" },
+                  { title: "4. parabolic sar", url: "https://drive.google.com/file/d/1Jmx8sLuBCqJpKgMOZkW1qIc0uvZgOImn/view?usp=drive_link" },
+                  { title: "5. renko chart", url: "https://drive.google.com/file/d/12416EbiMmz0QX2OR7tZw2O5AT67-jDxW/view?usp=drive_link" },
+                  { title: "6. know shure think", url: "https://drive.google.com/file/d/1wIbPVWqJfvwpxm0SgzMpn1DmVsWBXIbq/view?usp=drive_link" },
+                  { title: "7. donchain chanel", url: "https://drive.google.com/file/d/1YMnPlqWniFveulwinS7vgbWn1x2tTLeC/view?usp=drive_link" },
+                  { title: "8. chaikin mony flow", url: "https://drive.google.com/file/d/1sYdgPVBlABXTGu8I7MbXY1PKbexD5LQP/view?usp=drive_link" },
+                  { title: "9. ichimoku cloud", url: "https://drive.google.com/file/d/1R7NVHb-XlRpH1C_LJL-U1NE8oEjvAfBH/view?usp=drive_link" },
+                  { title: "10. volume profile fixed range", url: "https://drive.google.com/file/d/1MD4lgM25jxCO3rEnyVOVpHnWmIuYR6ag/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 7: FIBONACI SCREET",
+                lessons: [
+                  { title: "1. apa itu fibonaci", url: "https://drive.google.com/file/d/1DoY3LihTkKGF3KMJerK5mU2Y2vQqc_PY/view?usp=drive_link" },
+                  { title: "2. kejaiban fibonaci", url: "https://drive.google.com/file/d/19TsKYBbcVJSav1p8gKYPuhiY4ALTBM3A/view?usp=drive_link" },
+                  { title: "3. golden ratio fibonaci", url: "https://drive.google.com/file/d/1OhIMZdDS0_MVzf4D6QpNseH6osPc8cds/view?usp=drive_link" },
+                  { title: "4. system angka fibonaci", url: "https://drive.google.com/file/d/1BwiYP-iTMpnfKx_6VjE5dflMKe8dQf60/view?usp=drive_link" },
+                  { title: "5. retracement fibonaci", url: "https://drive.google.com/file/d/1WTQbhR9xS4sgtntI9z17Vt1_jxvw2Wut/view?usp=drive_link" },
+                  { title: "6. harmonic support using fibonaci", url: "https://drive.google.com/file/d/1_v9kY7MGpmJnu9Wu-9ZDTFiMowTFz-53/view?usp=drive_link" },
+                  { title: "7. harmonic resistance using fibonaci", url: "https://drive.google.com/file/d/1oBaivvqG3XxEO-Z3OU2AHZrma6kctTTc/view?usp=drive_link" },
+                  { title: "8. trand based fib extencion", url: "https://drive.google.com/file/d/1LZQiI1C_-xYGr8HgtLPTm7tpCCs4xKzy/view?usp=drive_link" },
+                  { title: "9. fib chanels", url: "https://drive.google.com/file/d/1q40Xpy0C8RHmfX5PatAT16eP8U08P2St/view?usp=drive_link" },
+                  { title: "10. pendalaman fibonaci", url: "https://drive.google.com/file/d/1R7Xi81vGwJKd8Xpyg-DirSm5UZ8M08CK/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 8: ORDER FLOW",
+                lessons: [
+                  { title: "1. apa itu order flow", url: "https://drive.google.com/file/d/1QfHv28cD4ml-pWL_z4YNw-nBelSF5Q2v/view?usp=drive_link" },
+                  { title: "2. konsep order flow", url: "https://drive.google.com/file/d/14rarjnudCYvmbKJm5UZVziRvF77ahJVA/view?usp=drive_link" },
+                  { title: "3. cara melihat footprint", url: "https://drive.google.com/file/d/1p8M7F5fSKrky4Phqc4OpTsmkZjp5y-Dm/view?usp=drive_link" },
+                  { title: "4. cara membaca order flow", url: "https://drive.google.com/file/d/1-IPJ0wF4GIeZgHGaj_9WbQHj68bZNGv_/view?usp=drive_link" },
+                  { title: "5. high valeu node dan delta", url: "https://drive.google.com/file/d/1F8HmzlOkvnuSH5z7PuEF2dfpMvHd9XG9/view?usp=drive_link" },
+                  { title: "6. volume cluster", url: "https://drive.google.com/file/d/1rAMPP9kToeAUiF_m6cY_gIqTaJpvZ-BG/view?usp=drive_link" },
+                  { title: "7. unfinished bussines dan cumulative delta", url: "https://drive.google.com/file/d/1PYaezvM_qr5VhHvsBleKerHldoFblZZT/view?usp=drive_link" },
+                  { title: "8. pengunaan atas", url: "https://drive.google.com/file/d/1ZrdCt1-S4k8MlSYVxHORv_gdjVAIx6ib/view?usp=drive_link" },
+                  { title: "9. teknikal indicators", url: "https://drive.google.com/file/d/1oojTje2MCcS79mQdjvjCyw-hZokwEJGV/view?usp=drive_link" },
+                  { title: "10. heatmap", url: "https://drive.google.com/file/d/1fUcl_GvpATwBzP29lcCNcqbwaGVcTdkf/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 9: CRYPRO INVESTING STRATEGI",
+                lessons: [
+                  { title: "1. strategi bajing loncat", url: "https://drive.google.com/file/d/1cEObCmHtN20b-WM0MInRSTxqEMORMQK-/view?usp=drive_link" },
+                  { title: "2. strategi serigala domba", url: "https://drive.google.com/file/d/1sVOdXUDZTBYbMZUrv5hq59ZeySgd6xur/view?usp=drive_link" },
+                  { title: "3. strategi moonbag", url: "https://drive.google.com/file/d/1IhVBQ7z-MjbPC-4zRkYvdu7rwMpMHWmN/view?usp=drive_link" },
+                  { title: "4. strategi gulung gulung", url: "https://drive.google.com/file/d/1RQcOvp6QDGzu8D6VdQBI0DW70jwhcNNB/view?usp=drive_link" },
+                  { title: "5. strategi tebar jala", url: "https://drive.google.com/file/d/1AdDHbNCNRl4CxpD4Tpk55SojCQIG1QBy/view?usp=drive_link" },
+                  { title: "6. strategi terkonsentrasi", url: "https://drive.google.com/file/d/1OUnnk1S95MjqNQrj897B_SSgwjeGdo_n/view?usp=drive_link" },
+                  { title: "7. strategi cicilan", url: "https://drive.google.com/file/d/1a911SqoHXP2J1FtS4YG6FO5KJgmLD9xC/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 10: CRYPTO RESECH",
+                lessons: [
+                  { title: "1. introduction to crypto resech", url: "https://drive.google.com/file/d/1mzQpu4WwPaI9qDDqj60La-W46mE4ei7y/view?usp=drive_link" },
+                  { title: "2. valeu proposition and quantitative", url: "https://drive.google.com/file/d/1lm8MfY11_vf7DTYGVtOB47DNGhaCrAbV/view?usp=drive_link" },
+                  { title: "3. quantitative analisis", url: "https://drive.google.com/file/d/1Wz95URl7BDCCrhAKUVDlslfiV05Cl6pj/view?usp=drive_link" },
+                  { title: "4. token terminal tutorial", url: "https://drive.google.com/file/d/1pPR9OMdYaEQ34c5vraNwFbgfFeBF0xZE/view?usp=drive_link" },
+                  { title: "5. opinion, strategy and followup", url: "https://drive.google.com/file/d/1O3T7xBGuXeSCjhxonSw-4LeIkb0EB3lP/view?usp=drive_link" },
+                  { title: "6. blockchains economics", url: "https://drive.google.com/file/d/1A7EVvPLf9u5zTE2qantv1WC4j8SBdIcs/view?usp=drive_link" },
+                  { title: "7. intoduction to crypto air drop", url: "https://drive.google.com/file/d/1UaBQCMYn6uUMt43eKJCFl0is6773gHc5/view?usp=drive_link" },
+                  { title: "8. air drop tutorial", url: "https://drive.google.com/file/d/1Pxd-pXSNJ0MIrcSEad5VHjaU98-bKaCI/view?usp=drive_link" },
+                  { title: "9. layer zero", url: "https://drive.google.com/file/d/1M8TJF2WuhPwvPndtVdDlv8InkbOprfyd/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 11: CRYPTO INVESTING PRINCIPLES",
+                lessons: [
+                  { title: "1. keyakinan", url: "https://drive.google.com/file/d/1yU-EE0Nf3FwTsXM9mN4KC3lA4iGmYwte/view?usp=drive_link" },
+                  { title: "2. keberanian", url: "https://drive.google.com/file/d/1yWIIabw6umZmEqOwyo6TCZiYm8Y5dHkc/view?usp=drive_link" },
+                  { title: "3. keterbukaan", url: "https://drive.google.com/file/d/1Tf64hljWJ6QzfRVYMXofpFqmRDoiKtEV/view?usp=drive_link" },
+                  { title: "4. kedisiplinan", url: "https://drive.google.com/file/d/1EjQnGsnV3uq04vOPRpOtI2zBLoRXJGSi/view?usp=drive_link" },
+                  { title: "5. kesabaran", url: "https://drive.google.com/file/d/1UrgLFurQVeEJBVfKgaFTDwTUIo-WncFe/view?usp=drive_link" },
+                  { title: "6. kebebasan", url: "https://drive.google.com/file/d/1R5uDLgCQhF7eJstRo0d33RlvF4TIXYJd/view?usp=drive_link" },
+                  { title: "7. kelanjutan", url: "https://drive.google.com/file/d/1ia9lrc_6ObE1IQCY-V1qCctlB6L81ExL/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 12: CRYPTO INVESTING TOOLS",
+                lessons: [
+                  { title: "1. basic crypto data", url: "https://drive.google.com/file/d/1MGPx9s0OhF3u-6XSkAHnXxSnEKbh4kKb/view?usp=drive_link" },
+                  { title: "2. portofolio tracker", url: "https://drive.google.com/file/d/15HRvnu0L3WIexKJ6L2qaI7jh19LdoN5Z/view?usp=drive_link" },
+                  { title: "3. cryptocurency wallet", url: "https://drive.google.com/file/d/1l5ctIJe7z3foYB2-RhxRfw0TrApCuRC2/view?usp=drive_link" },
+                  { title: "4. crypto quantitative tools", url: "https://drive.google.com/file/d/1KI-v-M7cNq7TnOyrr1epSHsr2GZawsnH/view?usp=drive_link" },
+                  { title: "5. blockchain fundamentals", url: "https://drive.google.com/file/d/1AVNG4RSki6nAI5rbWihlFEqzLL0zmD2P/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 13: CRYPTO INVESTING GUIDGE",
+                lessons: [
+                  { title: "1. apakah bisa kaya tanpa investasi", url: "https://drive.google.com/file/d/1oghP52ZzgVibLD6dF7vGyZbLZmBG3T9O/view?usp=drive_link" },
+                  { title: "2. efek kupu kupu", url: "https://drive.google.com/file/d/1Vv3Yj2a1_22su9KEB0-dmc3rYDRzvjWA/view?usp=drive_link" },
+                  { title: "3. men lie women lie numbers dont", url: "https://drive.google.com/file/d/1qSku_wjeuL2TUErhhFjI6frTFFWvjBUL/view?usp=drive_link" },
+                  { title: "4. berinvestasi crypto mulai dari mana", url: "https://drive.google.com/file/d/1i8hcHK85xHQ3aH8GDvMdJfoIBftnqgzS/view?usp=drive_link" },
+                  { title: "5. investor vs bajing loncat", url: "https://drive.google.com/file/d/1rIUWh_rBpidph0Liw8u6kv_dL-M7aSJ6/view?usp=drive_link" },
+                  { title: "6. dimana saya beli crypto", url: "https://drive.google.com/file/d/1fqLRuB0uM28otebU4YAU-LEsA1n_kHFG/view?usp=drive_link" },
+                  { title: "7. dimana tempat menyimpan crypto", url: "https://drive.google.com/file/d/1lDZqLaDMF9Hifkg7BC8uTdRqb7292Vqq/view?usp=drive_link" },
+                  { title: "8. saya siap menjadi investor crypto", url: "https://drive.google.com/file/d/1dB0affzLJK4E0k8Vq7wiPxFAaT9ui9Is/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "MODUL 14: CRYPTO INVESTING ALPHA",
+                lessons: [
+                  { title: "1. the elevator concept", url: "https://drive.google.com/file/d/15vLjU3fout5lEP-J4jNbLYpd1Nvl5Fcy/view?usp=drive_link" },
+                  { title: "2. konsep pagi siang malam", url: "https://drive.google.com/file/d/1oaDuy-mbij2Uc9Xu4RfC17Ak0SHphpwX/view?usp=drive_link" },
+                  { title: "3. the wallet tracker the crypto stalkers", url: "https://drive.google.com/file/d/1Z4HfnMaXIbv_uTia2z5fek_4cFPPmxN9/view?usp=drive_link" },
+                  { title: "4. analisis sentiment (fear and gread)", url: "https://drive.google.com/file/d/1CP5qabvVol6LAaMgzl6QwKCWMJi_Dvzo/view?usp=drive_link" },
+                  { title: "5. stock to flow model", url: "https://drive.google.com/file/d/1WRoI9ie_dGXmkeXcMUYRtW4Js_zoK6O1/view?usp=drive_link" },
+                  { title: "6. cara memeriksa smart contract", url: "https://drive.google.com/file/d/1vm0ob4ZBz8LDRdmT0CangtVA8Av_EzZJ/view?usp=drive_link" },
+                  { title: "7. miximizing ai to beat a market", url: "https://drive.google.com/file/d/1bpyUCdLFr7RfuedX7qFlvHp6HBFdKaUA/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "AKSES WEBINAR & BASIC",
+                lessons: [
+                  { title: "1. INTRO MODERN DAY CRYPTO TRADING", url: "https://drive.google.com/file/d/1MIdi7nJxSMu_mJipWHqprxpPsol4SA5F/view?usp=drive_link" },
+                  { title: "2. HOW TO CRYPTO BRO", url: "https://drive.google.com/file/d/1ncCdD7TOGbEi92GGhizNouhuQuvTY_9c/view?usp=drive_link" },
+                  { title: "3. DEEP UNDERSTANGING NARATIVE", url: "https://drive.google.com/file/d/1gyRDnQil8z5L3PQ4eVi2LeBidXVEMVmP/view?usp=drive_link" },
+                  { title: "4. DEEP UNDERSTANDING FUNDAMENTAL", url: "https://drive.google.com/file/d/1y2lHNTm8E59IXDvCaTIFq4vZRvWZnFq_/view?usp=drive_link" },
+                  { title: "5. DEEP UNDERSTANDING TEKNIKAL", url: "https://drive.google.com/file/d/1n-V-c6A13ALszIiCV5OmsmFrRwUGnAzS/view?usp=drive_link" },
+                  { title: "6. MARKET TIMMING AND POSITTIONING", url: "https://drive.google.com/file/d/1kwzD6VvQkjjhpQvQTQGSl5Mi5wayp4ZS/view?usp=drive_link" },
+                  { title: "7. PORTOFOLIO ALLOCATIONS", url: "https://drive.google.com/file/d/1YwVoFSa0r_dptrihDHqD7QSb52tWwjsK/view?usp=drive_link" },
+                  { title: "BASIC CRYPTO TRADING 1", url: "https://drive.google.com/file/d/18YwWb1JRBprfmu6BZ07fTM2Fn5JmVO4b/view?usp=drive_link" },
+                  { title: "BASIC CRYPTO TRADING 2", url: "https://drive.google.com/file/d/1o_W1DUoRKNdwOFbm8emvvo-rz8RDA1Fl/view?usp=drive_link" },
+                  { title: "BASIC CRYPTO TRADING 3", url: "https://drive.google.com/file/d/1j1PAS9o4CubfghhZPIuVUFNF8AFtDtFm/view?usp=drive_link" }
+                ]
+              }
+            ]
+          },
+          {
+            className: "KELAS CRYPTO 4 MISTER K (FUTURE)",
+            modules: [
+              {
+                moduleName: "FUTURE TRADING CRYPTO",
+                lessons: [
+                  { title: "1. INTRODUCTION", url: "https://drive.google.com/file/d/1gjL4Q93IaajyUqylr7JO1gOn1_bYIaFg/view?usp=drivesdk" },
+                  { title: "2. PENGENALAN CRYPTO", url: "https://drive.google.com/file/d/1UWwc3oCt6ckl2LCuXS22BMbkYLklk3f3/view?usp=drivesdk" },
+                  { title: "3. TRADING = BISNIS NOT GAMBLING", url: "https://drive.google.com/file/d/1rlx61P5Kqhao4mD5IUK6QQ1d4rYhJg96/view?usp=drivesdk" },
+                  { title: "4. FOKUS KE 100 TRADE BUKAN 1 TRADE", url: "https://drive.google.com/file/d/1ZxQHvGClJ7kN0UaKQs8wS64isj7csykw/view?usp=drivesdk" },
+                  { title: "5. EMOTIONAL CONTROL SEBELUM TRADE", url: "https://drive.google.com/file/d/1tRNG7fzd0CA112i-3u5dOIMqM64x-vPu/view?usp=drivesdk" },
+                  { title: "6. CARA MENGATUR MONY MANAGEMENT", url: "https://drive.google.com/file/d/1-KQBZGsaMDp8IA5leFTXPwRKSZk1IIcS/view?usp=drivesdk" },
+                  { title: "7. MEMAHAMI RESIKO BERDASARKAN PROFILE", url: "https://drive.google.com/file/d/1MePlbhzgsbB0QwSW9ixpd5VXCgrgfFeO/view?usp=drivesdk" },
+                  { title: "8. KONSEP DASAR LEVEREG", url: "https://drive.google.com/file/d/1pwBkthrScuTtCTIGSBWhUF6SSveX8Glw/view?usp=drivesdk" },
+                  { title: "9. MENGATUR MARGIN SAAT TRADING", url: "https://drive.google.com/file/d/10IZtrcgFgCzMHi9jDmJN8ubTJQL8MV1g/view?usp=drivesdk" },
+                  { title: "10. SIMULASI TRADING MENGUNAKAN MODAL $1000", url: "https://drive.google.com/file/d/1Zu2b5YgJLRRgz4mGs2j97W1X5Iblqbd9/view?usp=drivesdk" },
+                  { title: "11. RISK AND REAWARD", url: "https://drive.google.com/file/d/1ZAbXXbfvjtJTaFN0FFmzg0iuVmkgBWiq/view?usp=drivesdk" },
+                  { title: "12. STRATEGI SL +", url: "https://drive.google.com/file/d/1qnuH3iHpDL1fNyctQDwG_QlCfkcoz-DB/view?usp=drivesdk" }
+                ]
+              }
+            ]
+          },
+          {
+            className: "KELAS CRYPTO 5 ADVANCED",
+            modules: [
+              {
+                moduleName: "MEME COIN MODULE",
+                lessons: [
+                  { title: "1. SET UP AKUN", url: "https://drive.google.com/file/d/1iZ0dxjn4S6YXSPTiYtq-9r2VlSi2uIoi/view?usp=drivesdk" },
+                  { title: "2. TUTORIAL SETUP TEROJAN", url: "https://drive.google.com/file/d/1U8a-SrthPNpNqAo6cZUrv6c2oPz226qM/view?usp=drivesdk" },
+                  { title: "3. SETTING DAN REKOMENDASI", url: "https://drive.google.com/file/d/1PZqtGRfwM5gMOKOukWYuximMQwo0lO5E/view?usp=drivesdk" },
+                  { title: "4. CARA BUY DAN SEL", url: "https://drive.google.com/file/d/1SltTnyzn69OP0DEWnuIww_0w7MYuo6fU/view?usp=drivesdk" },
+                  { title: "5. PENGUNAAN EXCHANGE LOKAL", url: "https://drive.google.com/file/d/1cjqFfr-M8vHNA1j1D1cNVy5yEMI1OhH_/view?usp=drivesdk" },
+                  { title: "7. MATERI WALET TRACKER (Folder)", url: "https://drive.google.com/drive/folders/1NZcTC3J_Pcex5vk3O_AIZdyuvz34D2w_" },
+                  { title: "8. CARA MANFAATIN WALET TRACKER", url: "https://drive.google.com/file/d/1SPuZU9oTejaocO2_xVEjCutXgZ2sEZ_z/view?usp=drivesdk" },
+                  { title: "9. CARA DEPOSIT PAKEK NERMOIS", url: "https://drive.google.com/file/d/1q3D_Y9cRG1ZxjpQQTOpj3DrrRIMIsdFJ/view?usp=drivesdk" },
+                  { title: "10. MEME COIN POTENSIAL RUGPUL (Folder)", url: "https://drive.google.com/drive/folders/13_PHyO9p0qaURVBu1GVqJb7JMxBkO-0s" },
+                  { title: "11. CARA TRACKING WALLET DEV", url: "https://drive.google.com/file/d/12WWCybk8twbGnBHOID3v4uzNVJO5qdJj/view?usp=drivesdk" },
+                  { title: "12. BETA PLAY MEME COIN", url: "https://drive.google.com/file/d/1-Hnd7vACNTL8jLrR6riqKGEmChz3tQOD/view?usp=drivesdk" },
+                  { title: "BONUS MATERI 1", url: "https://drive.google.com/file/d/1OaiVUj1geTdS3BxnLfDVR5mPFywwJxRX/view?usp=drive_link" },
+                  { title: "BONUS MATERI 2", url: "https://drive.google.com/file/d/1OYbTO1kMVs3EKezoglR_x1M2U5D5C0Le/view?usp=drive_link" }
+                ]
+              },
+              {
+                moduleName: "TRAD CRYPTO POTENSIAL",
+                lessons: [
+                  { title: "1. ANALISA TOKEN YANG POTENSIAL REBOUND", url: "https://drive.google.com/file/d/1cqGbwYe5-6-Fl8VhRhbvlLQ7RKqLhKno/view?usp=drivesdk" },
+                  { title: "2. BELAJAR TOOLS WEBSITE CRYPTO COINGLAS", url: "https://drive.google.com/file/d/1EbXeRNLIsiHn0nfupyKoSxHVzHyYBai6/view?usp=drivesdk" },
+                  { title: "3. CARA CEPAT SCRENING CRYPTO POTENSIAL", url: "https://drive.google.com/file/d/1SfX7Iv52HwUgBD0Ns63M8yRLl015vLsk/view?usp=drivesdk" },
+                  { title: "4. FRANDLY (Folder)", url: "https://drive.google.com/drive/folders/1b7fWxXy7HrbWpumOeFba8rfrxE1KXhIc" },
+                  { title: "5. TEKNIK FLIPING NARATIVE", url: "https://drive.google.com/file/d/11UdU1TirUD-09UHam_kUqgSxVXBpNjXX/view?usp=drivesdk" },
+                  { title: "6. CARA TIMING TEPAT UNTUK ENTRY (Folder)", url: "https://drive.google.com/drive/folders/13RR82wyup0lYUAd3bYvVOZ0M8wQQPsow" }
+                ]
+              }
+            ]
+          }
+        ];
+
+        function App() {
+          const [activeLesson, setActiveLesson] = useState(courseData[0].modules[0].lessons[0]);
+          const [sidebarOpen, setSidebarOpen] = useState(false);
+          const [expandedClasses, setExpandedClasses] = useState({ [courseData[0].className]: true });
+          const [expandedModules, setExpandedModules] = useState({ [courseData[0].modules[0].moduleName]: true });
+
+          // Helper: Convert /view link to /preview for iframe embedding
+          const getEmbedUrl = (url) => {
+            if (!url) return '';
+            if (url.includes('/folders/')) return url; // Keep folder link raw
+            return url.replace(/\/view\?usp=.*/, '/preview');
+          };
+
+          const toggleClass = (className) => {
+            setExpandedClasses(prev => ({ ...prev, [className]: !prev[className] }));
+          };
+
+          const toggleModule = (moduleName) => {
+            setExpandedModules(prev => ({ ...prev, [moduleName]: !prev[moduleName] }));
+          };
+
+          const selectLesson = (lesson) => {
+            setActiveLesson(lesson);
+            if (window.innerWidth < 768) {
+              setSidebarOpen(false); // Auto-close sidebar on mobile
+            }
+          };
+
+          return (
+            <div className="flex h-screen text-gray-200">
+              
+              {/* Overlay (Mobile) */}
+              {sidebarOpen && (
+                <div 
+                  className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm"
+                  onClick={() => setSidebarOpen(false)}
+                />
+              )}
+
+              {/* Sidebar Component */}
+              <aside 
+                className={`fixed inset-y-0 left-0 z-50 w-80 bg-[#12071C] border-r border-purple-900/50 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+              >
+                <div className="flex items-center justify-between p-5 border-b border-purple-900/50 bg-gradient-to-r from-[#1A0B2E] to-[#12071C] shrink-0">
+                  <div className="flex items-center space-x-3">
+                    <div className="p-2 rounded-xl bg-gradient-to-br from-purple-600 to-fuchsia-600 shadow-lg shadow-purple-900/50">
+                      <IconCrown className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h1 className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-fuchsia-300 tracking-wide">
+                        Orion TradeHouse
+                      </h1>
+                      <p className="text-xs text-purple-400/70">Exclusive Academy</p>
+                    </div>
+                  </div>
+                  <button className="md:hidden text-gray-400 hover:text-white" onClick={() => setSidebarOpen(false)}>
+                    <IconX className="w-6 h-6" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2 pb-20">
+                  {courseData.map((course, cIdx) => (
+                    <div key={cIdx} className="mb-2">
+                      <button
+                        onClick={() => toggleClass(course.className)}
+                        className="w-full flex items-center justify-between p-3 rounded-lg bg-purple-900/20 hover:bg-purple-900/40 border border-purple-800/30 transition-all text-left group sticky top-0 z-10 backdrop-blur-md"
+                      >
+                        <span className="font-semibold text-purple-200 text-sm group-hover:text-white transition-colors">{course.className}</span>
+                        {expandedClasses[course.className] ? <IconChevronDown className="w-4 h-4 text-purple-400" /> : <IconChevronRight className="w-4 h-4 text-purple-400" />}
+                      </button>
+
+                      {expandedClasses[course.className] && (
+                        <div className="mt-2 ml-2 pl-2 border-l border-purple-800/30 space-y-2">
+                          {course.modules.map((mod, mIdx) => (
+                            <div key={mIdx}>
+                              <button
+                                onClick={() => toggleModule(mod.moduleName)}
+                                className="w-full flex items-center justify-between p-2 rounded-md hover:bg-purple-800/20 text-left transition-colors"
+                              >
+                                <span className="text-sm text-gray-300 font-medium truncate pr-2">{mod.moduleName}</span>
+                                {expandedModules[mod.moduleName] ? <IconChevronDown className="w-3 h-3 text-gray-500 shrink-0" /> : <IconChevronRight className="w-3 h-3 text-gray-500 shrink-0" />}
+                              </button>
+
+                              {expandedModules[mod.moduleName] && (
+                                <div className="mt-1 ml-3 space-y-1">
+                                  {mod.lessons.map((lesson, lIdx) => {
+                                    const isActive = activeLesson.title === lesson.title;
+                                    return (
+                                      <button
+                                        key={lIdx}
+                                        onClick={() => selectLesson(lesson)}
+                                        className={`w-full flex items-start p-2 rounded-md text-left text-sm transition-all ${
+                                          isActive 
+                                            ? 'bg-gradient-to-r from-purple-600/20 to-fuchsia-600/10 text-fuchsia-300 border border-purple-500/30 shadow-[inset_2px_0_0_#d946ef]' 
+                                            : 'text-gray-400 hover:text-gray-200 hover:bg-white/5'
+                                        }`}
+                                      >
+                                        <IconPlayCircle className={`w-4 h-4 mt-0.5 mr-2 shrink-0 ${isActive ? 'text-fuchsia-400' : 'text-gray-600'}`} />
+                                        <span className="leading-snug text-xs sm:text-sm">{lesson.title}</span>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </aside>
+
+              {/* Main Area */}
+              <main className="flex-1 flex flex-col h-full overflow-hidden bg-gradient-to-br from-[#0B0410] via-[#10051A] to-[#0B0410]">
+                
+                {/* Header */}
+                <header className="flex items-center justify-between p-4 md:px-8 border-b border-purple-900/30 bg-[#12071C]/80 backdrop-blur-md shrink-0">
+                  <div className="flex items-center">
+                    <button 
+                      className="md:hidden mr-4 text-gray-300 hover:text-white"
+                      onClick={() => setSidebarOpen(true)}
+                    >
+                      <IconMenu className="w-6 h-6" />
+                    </button>
+                    <h2 className="text-lg md:text-xl font-bold text-gray-100 flex items-center">
+                      <IconMonitorPlay className="w-5 h-5 mr-3 text-purple-500" />
+                      Ruang Belajar
+                    </h2>
+                  </div>
+                  <div className="hidden sm:flex items-center px-3 py-1.5 rounded-full bg-purple-900/30 border border-purple-500/20 text-xs font-medium text-purple-300">
+                    <IconShieldCheck className="w-4 h-4 mr-1.5" /> Premium Member
+                  </div>
+                </header>
+
+                {/* Content Area */}
+                <div className="flex-1 overflow-y-auto custom-scrollbar p-4 md:p-8">
+                  <div className="max-w-5xl mx-auto">
+                    
+                    {/* Title */}
+                    <div className="mb-6">
+                      <h3 className="text-2xl md:text-3xl font-bold text-white mb-2 tracking-tight">
+                        {activeLesson.title}
+                      </h3>
+                      <p className="text-gray-400 text-sm md:text-base flex items-center">
+                        Modul Eksklusif Orion TradeHouse
+                      </p>
+                    </div>
+
+                    {/* Video Embed */}
+                    <div className="w-full bg-black rounded-2xl overflow-hidden shadow-2xl border border-purple-900/50 relative aspect-video group">
+                      {activeLesson.url ? (
+                        <iframe
+                          src={getEmbedUrl(activeLesson.url)}
+                          title={activeLesson.title}
+                          className="w-full h-full absolute inset-0"
+                          frameBorder="0"
+                          allow="autoplay; fullscreen; picture-in-picture"
+                          allowFullScreen
+                        ></iframe>
+                      ) : (
+                        <div className="w-full h-full flex flex-col items-center justify-center text-gray-500">
+                          <IconMonitorPlay className="w-16 h-16 mb-4 opacity-50" />
+                          <p>Video atau Dokumen tidak tersedia</p>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Action Card */}
+                    <div className="mt-6 flex flex-col sm:flex-row gap-4 items-center justify-between p-5 rounded-xl bg-[#150A21] border border-purple-900/30">
+                      <div className="text-sm text-gray-400 flex-1">
+                        <span className="block text-white font-medium mb-1">Catatan Penting:</span>
+                        Gunakan tombol di pojok kanan bawah video untuk memperbesar (Full Screen). Jika video/folder gagal dimuat, klik tombol di samping untuk membuka link aslinya di tab baru.
+                      </div>
+                      
+                      <a 
+                        href={activeLesson.url} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="w-full sm:w-auto flex items-center justify-center px-6 py-3 rounded-lg bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-semibold shadow-lg shadow-purple-900/50 transition-all hover:scale-105 shrink-0"
+                      >
+                        <IconExternalLink className="w-4 h-4 mr-2" />
+                        Buka di Google Drive
+                      </a>
+                    </div>
+
+                  </div>
+                </div>
+              </main>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
